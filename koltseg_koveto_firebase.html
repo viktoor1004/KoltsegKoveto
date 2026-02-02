@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Költségkövető</title>
+    <meta name="description" content="Személyes költségkövető alkalmazás">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiS8O2bHRzw6lna292ZXTFkSIsInNob3J0X25hbWUiOiJLw7ZsdHPDqWciLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZmZmZiIsInRoZW1lX2NvbG9yIjoiIzNiODJmNiIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBMU1USWdOVEV5SWo0OGNtVmpkQ0IzYVdSMGFEMGlOVEV5SWlCb1pXbG5hSFE5SWpVeE1pSWdabWxzYkQwaUl6TmlPREptTmlJdlBqeDBaWGgwSUhnOUlqSTFOaUlnZVQwaU1qVTJJaUJtYjI1MExYTnBlbVU5SWpnd0lpQm1hV3hzUFNJalptWm1JaUIwWlhoMExXRnVZMmh2Y2owaWJXbGtaR3hsSWo0OEwzUmxlSFErUEM5emRtYysiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .auth-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .error-msg {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .success-msg {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .app-header {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .app-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .btn-logout {
+            padding: 8px 16px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .stat-card.purple {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+        .stat-card.green {
+            background: linear-gradient(135deg, #10b981, #059669);
+            cursor: pointer;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .stat-sub {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-add {
+            padding: 12px 24px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-add:hover {
+            background: #2563eb;
+        }
+        .expense-list {
+            margin-top: 20px;
+        }
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .expense-info {
+            flex: 1;
+        }
+        .expense-date {
+            font-size: 14px;
+            color: #64748b;
+        }
+        .expense-category {
+            font-weight: 600;
+            color: #1e293b;
+            margin: 4px 0;
+        }
+        .expense-note {
+            font-size: 14px;
+            color: #64748b;
+        }
+        .expense-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3b82f6;
+            margin-right: 16px;
+        }
+        .btn-delete {
+            padding: 8px 12px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #64748b;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, collection, addDoc, query, where, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDOX1pwBPjgpvdyLIsIWlQZ70KiUfinVVk",
+            authDomain: "koltsegkoveto-7230e.firebaseapp.com",
+            projectId: "koltsegkoveto-7230e",
+            storageBucket: "koltsegkoveto-7230e.firebasestorage.app",
+            messagingSenderId: "1061246972016",
+            appId: "1:1061246972016:web:1a313f84b7fde31eb404b5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let expenses = [];
+        let recurringExpenses = [];
+        let settings = { income: 420000, incomeDay: 10 };
+        let generatedMonths = [];
+
+        const categories = {
+            'Lakhatás': ['Hitel', 'Rezsi'],
+            'Bevásárlás': ['Élelmiszer', 'Háztartási cikkek', 'Ruházat', 'Egyéb'],
+            'Szórakozás': ['Étterem', 'Mozi/színház', 'Bár/kocsma', 'Egyéb'],
+            'Sport': ['Edzőterem', 'Felszerelés', 'Bérlés', 'Egyéb'],
+            'Tanulás': ['Tanfolyam', 'Könyvek', 'Online kurzus', 'Egyéb'],
+            'Közlekedés': ['Üzemanyag', 'Tömegközlekedés', 'Taxi', 'Parkolás', 'Egyéb']
+        };
+
+        const paymentMethods = ['K&H', 'Készpénz', 'Revolut'];
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('hu-HU', {
+                style: 'currency',
+                currency: 'HUF',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function getCurrentMonth() {
+            return new Date().toISOString().substring(0, 7);
+        }
+
+        function formatMonth(monthStr) {
+            const [year, month] = monthStr.split('-');
+            const date = new Date(year, month - 1);
+            return date.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long' });
+        }
+
+        // Auth Functions
+        async function handleRegister(email, password) {
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                // Initialize user settings
+                await setDoc(doc(db, 'users', userCredential.user.uid, 'settings', 'main'), {
+                    income: 420000,
+                    incomeDay: 10
+                });
+                return { success: true };
+            } catch (error) {
+                return { success: false, error: getHungarianError(error.code) };
+            }
+        }
+
+        async function handleLogin(email, password) {
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                return { success: true };
+            } catch (error) {
+                return { success: false, error: getHungarianError(error.code) };
+            }
+        }
+
+        async function handleLogout() {
+            await signOut(auth);
+        }
+
+        function getHungarianError(code) {
+            const errors = {
+                'auth/email-already-in-use': 'Ez az email cím már használatban van',
+                'auth/invalid-email': 'Érvénytelen email cím',
+                'auth/weak-password': 'A jelszó túl gyenge (min. 6 karakter)',
+                'auth/user-not-found': 'Nincs ilyen felhasználó',
+                'auth/wrong-password': 'Hibás jelszó',
+                'auth/invalid-credential': 'Hibás email vagy jelszó'
+            };
+            return errors[code] || 'Hiba történt: ' + code;
+        }
+
+        // Firestore Functions
+        async function loadUserData(uid) {
+            // Load settings
+            const settingsDoc = await getDoc(doc(db, 'users', uid, 'settings', 'main'));
+            if (settingsDoc.exists()) {
+                settings = settingsDoc.data();
+            }
+
+            // Load expenses
+            const expensesQuery = query(collection(db, 'users', uid, 'expenses'));
+            onSnapshot(expensesQuery, (snapshot) => {
+                expenses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                render();
+            });
+
+            // Load recurring expenses
+            const recurringQuery = query(collection(db, 'users', uid, 'recurring'));
+            onSnapshot(recurringQuery, (snapshot) => {
+                recurringExpenses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                render();
+            });
+
+            // Load generated months
+            const generatedDoc = await getDoc(doc(db, 'users', uid, 'settings', 'generated'));
+            if (generatedDoc.exists()) {
+                generatedMonths = generatedDoc.data().months || [];
+            }
+        }
+
+        async function addExpense(expense) {
+            await addDoc(collection(db, 'users', currentUser.uid, 'expenses'), expense);
+        }
+
+        async function deleteExpense(id) {
+            await deleteDoc(doc(db, 'users', currentUser.uid, 'expenses', id));
+        }
+
+        async function addRecurring(recurring) {
+            await addDoc(collection(db, 'users', currentUser.uid, 'recurring'), recurring);
+        }
+
+        async function deleteRecurring(id) {
+            await deleteDoc(doc(db, 'users', currentUser.uid, 'recurring', id));
+        }
+
+        async function updateSettings(newSettings) {
+            settings = newSettings;
+            await setDoc(doc(db, 'users', currentUser.uid, 'settings', 'main'), settings);
+        }
+
+        async function generateRecurring() {
+            const currentMonth = getCurrentMonth();
+            if (generatedMonths.includes(currentMonth)) return;
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+
+            for (const recurring of recurringExpenses) {
+                await addExpense({
+                    date: `${year}-${month}-${String(recurring.day).padStart(2, '0')}`,
+                    category: recurring.category,
+                    subcategory: recurring.subcategory,
+                    amount: recurring.amount,
+                    paymentMethod: recurring.paymentMethod,
+                    note: `Ismétlődő: ${recurring.name}`,
+                    isRecurring: true
+                });
+            }
+
+            generatedMonths.push(currentMonth);
+            await setDoc(doc(db, 'users', currentUser.uid, 'settings', 'generated'), {
+                months: generatedMonths
+            });
+        }
+
+        // Render Functions
+        function renderAuth() {
+            const root = document.getElementById('root');
+            root.innerHTML = `
+                <div class="auth-container">
+                    <div class="auth-box">
+                        <h1 class="auth-title">💰 Költségkövető</h1>
+                        <div id="auth-message"></div>
+                        <div id="auth-form">
+                            <div class="input-group">
+                                <label>Email cím</label>
+                                <input type="email" id="email" placeholder="pelda@email.com">
+                            </div>
+                            <div class="input-group">
+                                <label>Jelszó</label>
+                                <input type="password" id="password" placeholder="Legalább 6 karakter">
+                            </div>
+                            <button class="btn btn-primary" id="btn-login">Bejelentkezés</button>
+                            <button class="btn btn-secondary" id="btn-register">Regisztráció</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('btn-login').onclick = async () => {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const result = await handleLogin(email, password);
+                if (!result.success) {
+                    showMessage(result.error, 'error');
+                }
+            };
+
+            document.getElementById('btn-register').onclick = async () => {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const result = await handleRegister(email, password);
+                if (result.success) {
+                    showMessage('Sikeres regisztráció! Jelentkezz be!', 'success');
+                } else {
+                    showMessage(result.error, 'error');
+                }
+            };
+        }
+
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('auth-message');
+            msgDiv.innerHTML = `<div class="${type}-msg">${msg}</div>`;
+            setTimeout(() => msgDiv.innerHTML = '', 5000);
+        }
+
+        function renderApp() {
+            const currentMonth = getCurrentMonth();
+            const currentMonthStats = expenses
+                .filter(e => e.date.startsWith(currentMonth))
+                .reduce((sum, e) => sum + e.amount, 0);
+            
+            const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+            const remaining = settings.income - currentMonthStats;
+            const isGenerated = generatedMonths.includes(currentMonth);
+
+            const root = document.getElementById('root');
+            root.innerHTML = `
+                <div class="container">
+                    <div class="app-header">
+                        <h1 class="app-title">💰 Költségkövető</h1>
+                        <button class="btn-logout" onclick="handleLogout()">Kilépés</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Aktuális hónap kiadás</div>
+                            <div class="stat-value">${formatCurrency(currentMonthStats)}</div>
+                            <div class="stat-sub">${formatMonth(currentMonth)}</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-label">Összes kiadás</div>
+                            <div class="stat-value">${formatCurrency(totalExpenses)}</div>
+                            <div class="stat-sub">${expenses.length} tranzakció</div>
+                        </div>
+                        <div class="stat-card green" onclick="toggleIncomeEdit()">
+                            <div class="stat-label">Havi bevétel</div>
+                            <div class="stat-value">${formatCurrency(settings.income)}</div>
+                            <div class="stat-sub ${remaining < 0 ? 'text-red' : ''}">Maradvány: ${formatCurrency(remaining)}</div>
+                        </div>
+                    </div>
+
+                    <div id="income-edit" style="display:none;" class="card">
+                        <h2 class="card-title">Havi bevétel beállítása</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Havi bevétel (Ft)</label>
+                                <input type="number" id="income" value="${settings.income}">
+                            </div>
+                            <div class="form-group">
+                                <label>Fizetés napja</label>
+                                <select id="incomeDay">
+                                    ${Array.from({length: 31}, (_, i) => i + 1).map(d => 
+                                        `<option value="${d}" ${d === settings.incomeDay ? 'selected' : ''}>${d}.</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn-add" onclick="saveIncomeSettings()">Mentés</button>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">🔄 Ismétlődő kiadások</h2>
+                        <div id="recurring-list">
+                            ${recurringExpenses.length === 0 ? 
+                                '<p class="empty-state">Még nincsenek ismétlődő kiadások</p>' :
+                                recurringExpenses.map(r => `
+                                    <div class="expense-item">
+                                        <div class="expense-info">
+                                            <div class="expense-category">${r.name} - ${formatCurrency(r.amount)}</div>
+                                            <div class="expense-note">Minden hó ${r.day}. - ${r.category} → ${r.subcategory}</div>
+                                        </div>
+                                        <button class="btn-delete" onclick="deleteRecurringExpense('${r.id}')">Törlés</button>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                        <button class="btn-add" onclick="toggleRecurringForm()" style="margin-top:16px;">+ Új ismétlődő kiadás</button>
+                        <div id="recurring-form" style="display:none; margin-top:16px;">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Megnevezés</label>
+                                    <input type="text" id="rec-name" placeholder="pl. Lakáshitel">
+                                </div>
+                                <div class="form-group">
+                                    <label>Összeg (Ft)</label>
+                                    <input type="number" id="rec-amount" placeholder="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>Hónap napja</label>
+                                    <select id="rec-day">
+                                        ${Array.from({length: 31}, (_, i) => i + 1).map(d => 
+                                            `<option value="${d}">${d}.</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Kategória</label>
+                                    <select id="rec-category" onchange="updateRecSubcategories()">
+                                        ${Object.keys(categories).map(c => 
+                                            `<option value="${c}">${c}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Alkategória</label>
+                                    <select id="rec-subcategory"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fizetési mód</label>
+                                    <select id="rec-payment">
+                                        ${paymentMethods.map(p => 
+                                            `<option value="${p}">${p}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn-add" onclick="saveRecurring()">Hozzáadás</button>
+                        </div>
+                        <button class="btn-add" onclick="generateRecurring()" 
+                            ${isGenerated ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}
+                            style="margin-top:16px;width:100%;">
+                            ${isGenerated ? 'Már generálva erre a hónapra' : 'Generálás erre a hónapra'}
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">➕ Új kiadás hozzáadása</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Dátum</label>
+                                <input type="date" id="exp-date" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label>Kategória</label>
+                                <select id="exp-category" onchange="updateSubcategories()">
+                                    ${Object.keys(categories).map(c => 
+                                        `<option value="${c}">${c}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Alkategória</label>
+                                <select id="exp-subcategory"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Összeg (Ft)</label>
+                                <input type="number" id="exp-amount" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Fizetési mód</label>
+                                <select id="exp-payment">
+                                    ${paymentMethods.map(p => 
+                                        `<option value="${p}">${p}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Megjegyzés</label>
+                                <input type="text" id="exp-note" placeholder="Opcionális">
+                            </div>
+                        </div>
+                        <button class="btn-add" onclick="saveExpense()">Kiadás hozzáadása</button>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">📋 Tranzakciók</h2>
+                        <div class="expense-list">
+                            ${expenses.length === 0 ? 
+                                '<p class="empty-state">Még nincsenek rögzített kiadások</p>' :
+                                expenses.sort((a, b) => new Date(b.date) - new Date(a.date)).map(e => `
+                                    <div class="expense-item" style="${e.isRecurring ? 'background:#fff7ed;' : ''}">
+                                        <div class="expense-info">
+                                            <div class="expense-date">${e.date}</div>
+                                            <div class="expense-category">${e.category} → ${e.subcategory} (${e.paymentMethod})</div>
+                                            <div class="expense-note">${e.note || '-'}</div>
+                                        </div>
+                                        <div class="expense-amount">${formatCurrency(e.amount)}</div>
+                                        <button class="btn-delete" onclick="deleteExpenseItem('${e.id}')">Törlés</button>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            updateSubcategories();
+            updateRecSubcategories();
+        }
+
+        function render() {
+            if (!currentUser) {
+                renderAuth();
+            } else {
+                renderApp();
+            }
+        }
+
+        // Global functions for onclick handlers
+        window.handleLogout = handleLogout;
+        window.toggleIncomeEdit = () => {
+            const el = document.getElementById('income-edit');
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        };
+        window.saveIncomeSettings = async () => {
+            const income = parseFloat(document.getElementById('income').value);
+            const incomeDay = parseInt(document.getElementById('incomeDay').value);
+            await updateSettings({ income, incomeDay });
+            window.toggleIncomeEdit();
+            render();
+        };
+        window.toggleRecurringForm = () => {
+            const el = document.getElementById('recurring-form');
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        };
+        window.updateSubcategories = () => {
+            const category = document.getElementById('exp-category').value;
+            const subcatSelect = document.getElementById('exp-subcategory');
+            subcatSelect.innerHTML = categories[category].map(s => 
+                `<option value="${s}">${s}</option>`
+            ).join('');
+        };
+        window.updateRecSubcategories = () => {
+            const category = document.getElementById('rec-category').value;
+            const subcatSelect = document.getElementById('rec-subcategory');
+            subcatSelect.innerHTML = categories[category].map(s => 
+                `<option value="${s}">${s}</option>`
+            ).join('');
+        };
+        window.saveExpense = async () => {
+            const expense = {
+                date: document.getElementById('exp-date').value,
+                category: document.getElementById('exp-category').value,
+                subcategory: document.getElementById('exp-subcategory').value,
+                amount: parseFloat(document.getElementById('exp-amount').value),
+                paymentMethod: document.getElementById('exp-payment').value,
+                note: document.getElementById('exp-note').value,
+                isRecurring: false
+            };
+            if (!expense.amount || expense.amount <= 0) {
+                alert('Adj meg egy érvényes összeget!');
+                return;
+            }
+            await addExpense(expense);
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-note').value = '';
+        };
+        window.saveRecurring = async () => {
+            const recurring = {
+                name: document.getElementById('rec-name').value,
+                amount: parseFloat(document.getElementById('rec-amount').value),
+                day: parseInt(document.getElementById('rec-day').value),
+                category: document.getElementById('rec-category').value,
+                subcategory: document.getElementById('rec-subcategory').value,
+                paymentMethod: document.getElementById('rec-payment').value
+            };
+            if (!recurring.name || !recurring.amount || recurring.amount <= 0) {
+                alert('Töltsd ki a kötelező mezőket!');
+                return;
+            }
+            await addRecurring(recurring);
+            window.toggleRecurringForm();
+            document.getElementById('rec-name').value = '';
+            document.getElementById('rec-amount').value = '';
+        };
+        window.deleteExpenseItem = async (id) => {
+            if (confirm('Biztosan törlöd ezt a kiadást?')) {
+                await deleteExpense(id);
+            }
+        };
+        window.deleteRecurringExpense = async (id) => {
+            if (confirm('Biztosan törlöd ezt az ismétlődő kiadást?')) {
+                await deleteRecurring(id);
+            }
+        };
+        window.generateRecurring = generateRecurring;
+
+        // Auth state observer
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserData(user.uid);
+                render();
+            } else {
+                currentUser = null;
+                expenses = [];
+                recurringExpenses = [];
+                settings = { income: 420000, incomeDay: 10 };
+                generatedMonths = [];
+                render();
+            }
+        });
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
